@@ -27,14 +27,15 @@ public:
         }
         catch (const out_of_range& e) {
             // Menangkap out_of_range bawaan dan melemparkan exception kustom berupa runtime_error
-            throw runtime_error("Gagal Mengambil Barang : Rak nomor " + to_string(nomorRak) + " kosong atau tidak tersedia!");
+            throw runtime_error("Gagal Mengambil Barang : Rak nomor [" + to_string(nomorRak) + "] kosong atau tidak tersedia!");
         }
     }
 };
 
-// Fungsi-fungsi Pendukung untuk Manajemen Gudang Berbasis File (CRUD)
+// Nama file konstan untuk basis data gudang
 const string FILE_GUDANG = "gudang.txt";
 
+// C - Create (Tambah data barang baru ke dalam file)
 void tambahBarangGudang() {
     ofstream fileOut(FILE_GUDANG, ios::app);
     if (!fileOut) {
@@ -54,6 +55,7 @@ void tambahBarangGudang() {
     fileOut.close();
 }
 
+// R - Read (Membaca dan menampilkan seluruh data dari file)
 void tampilkanGudang() {
     ifstream fileIn(FILE_GUDANG);
     if (!fileIn) {
@@ -75,6 +77,7 @@ void tampilkanGudang() {
     fileIn.close();
 }
 
+// U - Update (Mengubah baris data spesifik di dalam file)
 void updateBarangGudang() {
     ifstream fileIn(FILE_GUDANG);
     if (!fileIn) {
@@ -101,7 +104,7 @@ void updateBarangGudang() {
             fileTmp << namaBaru << endl;
             ditemukan = true;
         } else {
-            fileTmp << namaBaru = namaBarang << endl;
+            fileTmp << namaBarang << endl;
         }
         barisSekarang++;
     }
@@ -109,6 +112,7 @@ void updateBarangGudang() {
     fileIn.close();
     fileTmp.close();
 
+    // Mengganti file lama dengan file temporer yang sudah diperbarui
     remove(FILE_GUDANG.c_str());
     rename("temp.txt", FILE_GUDANG.c_str());
 
@@ -119,98 +123,4 @@ void updateBarangGudang() {
     }
 }
 
-void hapusBarangGudang() {
-    ifstream fileIn(FILE_GUDANG);
-    if (!fileIn) {
-        cout << "Gudang kosong, tidak ada data yang bisa dihapus." << endl;
-        return;
-    }
-
-    tampilkanGudang();
-    size_t targetNo;
-    cout << "Masukkan nomor barang yang ingin dihapus: ";
-    cin >> targetNo;
-
-    ofstream fileTmp("temp.txt");
-    string namaBarang;
-    size_t barisSekarang = 1;
-    bool ditemukan = false;
-
-    while (getline(fileIn, namaBarang)) {
-        if (barisSekarang == targetNo) {
-            ditemukan = true; // Dilewati, tidak ditulis ke file sementara
-            cout << "Sukses: Berhasil menghapus '" << namaBarang << "' dari gudang." << endl;
-        } else {
-            fileTmp << namaBarang << endl;
-        }
-        barisSekarang++;
-    }
-
-    fileIn.close();
-    fileTmp.close();
-
-    remove(FILE_GUDANG.c_str());
-    rename("temp.txt", FILE_GUDANG.c_str());
-
-    if (!ditemukan) {
-        cout << "Gagal: Nomor barang tidak ditemukan." << endl;
-    }
-}
-
-// Fungsi Main sebagai Menu Interaktif CLI
-int main() {
-    TokoElektronik toko;
-    int pilihanMenu;
-
-    do {
-        cout << "\n=========================================" << endl;
-        cout << "   DIGITALISASI TOKO \"GIBRAN JAYA\"" << endl;
-        cout << "=========================================" << endl;
-        cout << "1. Cek Etalase Toko (Exception Demo)" << endl;
-        cout << "2. Gudang: Tambah Data Barang (Create)" << endl;
-        cout << "3. Gudang: Tampilkan Semua Barang (Read)" << endl;
-        cout << "4. Gudang: Ubah Data Barang (Update)" << endl;
-        cout << "5. Gudang: Hapus Data Barang (Delete)" << endl;
-        cout << "6. Keluar Program" << endl;
-        cout << "Pilih menu (1-6): ";
-        cin >> pilihanMenu;
-
-        switch (pilihanMenu) {
-            case 1: {
-                size_t rak;
-                cout << "\n[INFO] Etalase memiliki 3 Rak (Nomor 0, 1, dan 2)." << endl;
-                cout << "Masukkan nomor rak yang ingin diakses: ";
-                cin >> rak;
-                try {
-                    string barang = toko.ambilProduk(rak);
-                    cout << "Sukses Mengambil Barang: '" << barang << "' ditemukan di rak " << rak << "." << endl;
-                }
-                catch (const runtime_error& e) {
-                    // Menangkap kustom error yang dilempar oleh class
-                    cout << "\n[TERJADI ERROR ENKAPSULASI]" << endl;
-                    cout << e.what() << endl;
-                }
-                break;
-            }
-            case 2:
-                tambahBarangGudang();
-                break;
-            case 3:
-                tampilkanGudang();
-                break;
-            case 4:
-                updateBarangGudang();
-                break;
-            case 5:
-                hapusBarangGudang();
-                break;
-            case 6:
-                cout << "Terima kasih telah menggunakan sistem manajemen Gibran Jaya!" << endl;
-                break;
-            default:
-                cout << "Pilihan tidak valid. Silakan coba lagi." << endl;
-        }
-    } while (pilihanMenu != 6);
-
-    return 0;
-};
+//
